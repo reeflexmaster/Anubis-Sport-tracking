@@ -201,6 +201,7 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pop-P .ico{animation:blinkI 1s ease-in-out}
 @keyframes blinkI{0%,100%{filter:drop-shadow(0 0 9px var(--gl)) brightness(1)}12%,42%,72%{filter:drop-shadow(0 0 22px #4f9bff) brightness(1.9)}25%,55%,85%{filter:drop-shadow(0 0 9px var(--gl)) brightness(1)}}
 @media (prefers-reduced-motion:reduce){.big .V.on .rpc::after,.pop-V .ico,.pop-V .ico::before,.pop-V .ico::after,.pop-X,.pop-X .ico,.pop-P,.pop-P .ico{animation:none!important}}
+.ver{margin-left:auto;align-self:flex-start;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#f0c15a;background:rgba(240,193,90,.1);border:1px solid rgba(240,193,90,.35)}
 </style>
 </head>
 <body>
@@ -210,6 +211,8 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <script>
 // Données importées de ton tableau (V=fait, P=repos, X=pas fait, h=blessé, r=course) — 1 ligne par semaine, à partir du lundi 12/01/2026
 const SEED=["VVVVPVV","XVXVVVV","VVVVPVV","VVVVPVV","VVVVPVV","VVVVPPP","VVVVVVP","VVVVPVV","VVVVPVV","VVPPPVV","VVVVPVV","VPPPPVV","VVVVPVV","VVVPPVV","XVVVPVV","VXXVVXX","VVVVPVV","VVXXXXV","VVVVPVV","VVXVPVV","VVVVPVX","VVVVPVV","VVPPPPV","VVVVPVV","VVVVVPX","VVXXXXV","VVVVPVV","VVVVPXV","VXXXVXV","VVVVhPVVh","VVVhVVhPP","PPPPPPVh","VhVhVhVhPVhVh","VhVhVhVhrPVhVh","VhVhVhVhrPVhVh","VhVhVhVhPVhVh","VhXhXhVhPVhVh","PPPPPPP","VhVhVhVhPVhVh","VhVhVhPhVhVhVh","VhXVhVhPXVh","VhVhVhXPXVh","XXXXXXX","XVhXXXXVh","Vh"];
+// Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
+const VERSION='1.01';
 const START=new Date(2026,0,12),KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -250,7 +253,7 @@ function setS(k,s,el){const e=data[k]||(data[k]={s:'',h:0,r:0}),was=e.s;e.s=was=
 function tgl(k,f){const e=data[k]||(data[k]={s:'',h:0,r:0});e[f]=e[f]?0:1;save();render()}
 function go(k){cur=k;tab='today';render()}
 function show(t){tab=t;if(t==='today')cur=iso(today());render();scrollTo(0,0);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
-function head(t,s){return `<div class="top"><img class="logo" alt="" src="${LOGO}"><div><h1>${t}</h1><small>${s}</small></div></div>`}
+function head(t,s){return `<div class="top"><img class="logo" alt="" src="${LOGO}"><div><h1>${t}</h1><small>${s}</small></div><span class="ver">v${VERSION}</span></div>`}
 function cellHTML(k,sel){const e=data[k]||{},fut=parse(k)>today();
 return `<div class="cell ${e.s?'':'no'} ${sel?'sel':''} ${fut?'fut':''}" onclick="go('${k}')">${e.s?`<span class="m m-${e.s}"></span>`:parse(k).getDate()}${e.h?'<span class="b h m m-h"></span>':''}${e.r?'<span class="b r m m-r"></span>':''}</div>`}
 const DOW='<div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>';
