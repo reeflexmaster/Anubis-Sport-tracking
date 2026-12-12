@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TRX">
+<meta name="apple-mobile-web-app-title" content="Anubis Sport">
 <meta name="theme-color" content="#090b10">
-<title>Suivi TRX</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="apple-touch-icon.png">
+<title>Anubis Sport</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="apple-touch-icon.png?v=2">
 <style>
 :root{--bg:#090b10;--tx:#f4f1ea;--mut:#8b91a3;--line:rgba(255,255,255,.09);--gV:linear-gradient(160deg,#5eeaa8,#0a9a66);--gP:linear-gradient(160deg,#8cc2ff,#2f63e0);--gX:linear-gradient(160deg,#ff90a1,#d81f48);--gO:linear-gradient(160deg,#f2c75c,#a8681a);--gR:linear-gradient(160deg,#60b4ff,#1d4ed8);--gH:linear-gradient(160deg,#c084fc,#6d28d9)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -260,7 +260,7 @@ const d=parse(cur),e=data[cur]||{},m=mon(d),P=pop;pop='';
 let strip='',n=0;for(let i=0;i<7;i++){const k=iso(addD(m,i));if((data[k]||{}).s==='V')n++;strip+=cellHTML(k,k===cur)}
 const [st]=streaks();
 const B=(s,t,sub)=>`<button class="rp ${s} ${e.s===s?'on gl':''} ${P===s&&e.s===s?'pop pop-'+s:''}" onclick="setS('${cur}','${s}',this)"><i class="rpc"></i><span class="ico"><i class="m m-${s}"></i></span><span class="lb"><b>${t}</b><small>${sub}</small></span></button>`;
-return `${head('Suivi TRX','Calisthénie')}
+return `${head('Anubis Sport','Calisthénie')}
 <div class="dt"><div class="dtop"><span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}</div>
 <div class="drow"><button class="nv rp" onclick="cur=iso(addD(parse(cur),-1));render()">${ic('prev',22,2.6)}</button>
 <div class="dmain"><b class="dn">${d.getDate()}</b><span class="sep"></span><div class="dtx"><b>${JF[d.getDay()]}</b><span>${MF[d.getMonth()]} ${d.getFullYear()}</span></div></div>
@@ -326,8 +326,8 @@ return `${head('Statistiques','Ta progression')}${tr}<div class="grid">${K}</div
 <p class="note" style="margin-top:14px">Taux = séances faites ÷ (faites + ratées). Les jours de repos ne comptent pas.</p>`}
 
 async function exportF(){
-const name='suivi-trx-'+iso(new Date())+'.json',blob=new Blob([JSON.stringify({app:'suivi-trx',v:1,exported:new Date().toISOString(),data},null,1)],{type:'application/json'}),f=new File([blob],name,{type:'application/json'});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Suivi TRX'});localStorage.setItem('trx_last',Date.now());toast('Sauvegarde exportée');render();return}}catch(e){if(e.name==='AbortError')return}
+const name='anubis-sport-'+iso(new Date())+'.json',blob=new Blob([JSON.stringify({app:'anubis-sport',v:1,exported:new Date().toISOString(),data},null,1)],{type:'application/json'}),f=new File([blob],name,{type:'application/json'});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Anubis Sport'});localStorage.setItem('trx_last',Date.now());toast('Sauvegarde exportée');render();return}}catch(e){if(e.name==='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 localStorage.setItem('trx_last',Date.now());toast('Fichier téléchargé');render()}
 function importF(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
