@@ -308,7 +308,7 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 <div id="vig"></div>
 <script>
 // Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
-const VERSION='1.07';
+const VERSION='1.08';
 let START=new Date();const KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -347,7 +347,21 @@ function burst(el){const r=(el.querySelector('.ico')||el).getBoundingClientRect(
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.rp');if(!b)return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;(b.querySelector(':scope>.rpc')||b).appendChild(s);setTimeout(()=>s.remove(),650)});
 
 function setS(k,s,el){const e=data[k]||(data[k]={s:'',h:0,r:0}),was=e.s;e.s=was===s?'':s;try{navigator.vibrate&&navigator.vibrate(e.s==='X'?[30,40,30]:e.s==='V'?20:0)}catch(_){}if(e.s==='V'&&el)burst(el);pop=e.s;save();render()}
-function tgl(k,f){const e=data[k]||(data[k]={s:'',h:0,r:0});e[f]=e[f]?0:1;save();render()}
+const CROSS='polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)';
+function refreshStrip(){const s=document.querySelector('.card.wkc .strip');if(!s)return;const m=mon(parse(cur));let o='';for(let i=0;i<7;i++){const k=iso(addD(m,i));o+=cellHTML(k,k===cur)}s.innerHTML=o}
+function fxFlag(b,f,on){const m=b.querySelector('.m');if(RM||!m)return;const cx=m.offsetLeft+m.offsetWidth/2,cy=m.offsetTop+m.offsetHeight/2,C=f==='h'?'#c084fc':'#6fb1ff';
+if(on)fly(b,`left:${cx}px;top:${cy}px;width:64px;height:64px;border:2px solid ${C};border-radius:50%;margin:-32px 0 0 -32px`,[{transform:'scale(.7)',opacity:.9},{transform:'scale(1.9)',opacity:0}],{duration:650});
+if(f==='h'){
+m.animate(on?[{transform:'scale(1) rotate(0)'},{transform:'scale(1.3) rotate(-14deg)',offset:.25},{transform:'scale(.95) rotate(9deg)',offset:.5},{transform:'scale(1.2) rotate(-5deg)',offset:.75},{transform:'scale(1.12) rotate(0)'}]:[{transform:'scale(1.12)'},{transform:'scale(.82)',offset:.4},{transform:'scale(1)'}],{duration:on?650:320,easing:'ease-out'});
+if(on)for(let i=0;i<7;i++){const sz=9+rnd()*7;fly(b,`left:${cx+(rnd()-.5)*50}px;top:${cy}px;width:${sz}px;height:${sz}px;background:${['#c084fc','#e9d5ff','#fff'][i%3]}`,[{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(-50%,calc(-50% - ${20+rnd()*20}px)) scale(1)`,offset:.35},{transform:`translate(-50%,calc(-50% - ${55+rnd()*30}px)) scale(.4)`,opacity:0}],{duration:900+rnd()*400,delay:i*50},CROSS)}}
+else{
+m.animate(on?[{transform:'translateX(0) scale(1.12)'},{transform:'translateX(-12px) scale(1.05)',offset:.2},{transform:'translateX(62px) scale(1.12) skewX(-10deg)',offset:.5},{transform:'translateX(0) scale(1.12)'}]:[{transform:'translateX(0) scale(1.12)'},{transform:'translateX(-10px) scale(.9)',offset:.4},{transform:'scale(1)'}],{duration:on?800:350,easing:'cubic-bezier(.3,.9,.4,1)'});
+if(on){for(let i=0;i<5;i++)fly(b,`left:${cx-6}px;top:${cy-18+i*9}px;width:${26+rnd()*26}px;height:2.5px;background:linear-gradient(90deg,transparent,#8cc2ff)`,[{transform:'translate(0,-50%) scaleX(.2)',opacity:0},{opacity:.95,offset:.3},{transform:'translate(-46px,-50%) scaleX(1.4)',opacity:0}],{duration:520,delay:200+i*30});
+for(let i=0;i<4;i++)fly(b,`left:${cx-10+i*8}px;top:${cy+24}px;width:10px;height:10px;border-radius:50%;background:rgba(190,215,255,.55)`,[{transform:'translate(-50%,-50%) scale(.3)',opacity:.8},{transform:`translate(calc(-50% - ${10+i*8}px),calc(-50% - 8px)) scale(1.6)`,opacity:0}],{duration:600,delay:350+i*40})}}}
+function tgl(k,f,el){const e=data[k]||(data[k]={s:'',h:0,r:0});e[f]=e[f]?0:1;save();
+if(!el||tab!=='today'||cur!==k){render();return}
+el.classList.toggle('on',!!e[f]);el.classList.toggle('gl',!!e[f]);refreshStrip();fxFlag(el,f,!!e[f]);
+try{navigator.vibrate&&navigator.vibrate(f==='h'?[20,40,20]:[12])}catch(x){}}
 function go(k){cur=k;tab='today';render()}
 function show(t){tab=t;if(t==='today')cur=iso(today());render();scrollTo(0,0);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
 function head(t,s){return `<div class="top"><img class="logo" alt="" src="${LOGO}"><div><h1>${t}</h1><small>${s}</small></div><span class="ver">v${VERSION}</span></div>`}
@@ -379,7 +393,7 @@ const [st]=streaks();
 const B=(s,t,sub)=>`<button class="rp ${s} ${e.s===s?'on gl':''} ${P===s&&e.s===s?'pop pop-'+s:''}" onclick="setS('${cur}','${s}',this)"><i class="rpc"></i><span class="ico"><i class="m m-${s}"></i></span><span class="lb"><b>${t}</b><small>${sub}</small></span></button>`;
 return `<div id="fit">${hero(d)}
 <div class="big b">${B('V','Séance faite','Entraînement validé')}${B('P','Jour de repos','Récupération')}${B('X','Pas fait','Séance manquée')}</div>
-<div class="tg"><button class="h rp ${e.h?'on gl':''}" onclick="tgl('${cur}','h')"><i class="rpc"></i><i class="m m-h"></i>Blessé</button><button class="r rp ${e.r?'on gl':''}" onclick="tgl('${cur}','r')"><i class="rpc"></i><i class="m m-r"></i>Course</button></div>
+<div class="tg"><button class="h rp ${e.h?'on gl':''}" onclick="tgl('${cur}','h',this)"><i class="rpc"></i><i class="m m-h"></i>Blessé</button><button class="r rp ${e.r?'on gl':''}" onclick="tgl('${cur}','r',this)"><i class="rpc"></i><i class="m m-r"></i>Course</button></div>
 <h2>Cette semaine · ${n} séance${n>1?'s':''}</h2><div class="card wkc">${DOW}<div class="strip">${strip}</div>
 <p class="note" style="margin-top:14px;display:flex;align-items:center;gap:8px"><span style="color:#f0c15a">${ic('flame',20,2.4)}</span>${st>1?`Série en cours : <b style="color:#f0c15a">${st} séances</b> sans raté`:st===1?'<b style="color:#f0c15a">1 séance</b> validée':'Pas encore de série en cours'}</p></div></div>`}
 
