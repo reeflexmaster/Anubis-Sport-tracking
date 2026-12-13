@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -302,6 +302,9 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 /* ===== v1.09 : profil en grand au changement ===== */
 .pw{z-index:8;pointer-events:none}
 #dim{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(circle at 50% 35%,rgba(0,0,0,.3),rgba(0,0,0,.78))}
+/* ===== v1.11 : zoom désactivé (pincement et double-tap) ===== */
+*{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -312,7 +315,7 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 <div id="dim"></div>
 <script>
 // Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
-const VERSION='1.10';
+const VERSION='1.11';
 let START=new Date();const KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -545,6 +548,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){relayout(
 if(window.visualViewport)visualViewport.addEventListener('resize',layout);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 let _n=0;const _iv=setInterval(()=>{layout();if(++_n>16)clearInterval(_iv)},250);setTimeout(fixVp,60);
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 render();
 </script>
 </body>
