@@ -252,6 +252,22 @@ nav button{padding:12px 0 6px}
 main.enter #fit>*:not(.prof){animation:in .4s cubic-bezier(.2,.8,.3,1)}
 main.enter{animation:none}
 main.enter>:not(#fit){animation:in .4s cubic-bezier(.2,.8,.3,1)}
+/* ===== Profil centré dans la zone de la date ===== */
+.top2{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+.top2 .lg{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 1px rgba(240,193,90,.4)}
+.top2 b{font-size:16px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(90deg,#fff,#f0c15a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr);align-items:stretch;margin:0}
+.hl,.hr{display:flex;flex-direction:column;justify-content:space-between;padding:8px 0 16px}
+.hl{align-items:flex-start}.hr{align-items:flex-end}
+.hd{display:flex;flex-direction:column}
+.dn2{font-size:60px;font-weight:900;line-height:.9;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 10%,#f0c15a 55%,#b8791f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dw{font-size:21px;font-weight:800;text-transform:capitalize;margin-top:6px;line-height:1.1}
+.dm{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f0c15a;margin-top:5px}
+.hp{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hp .pill{font-size:10.5px;letter-spacing:.06em;padding:4px 10px}.hp .pill b{font-size:14px}
+.pf{width:196px;height:196px;margin:-12px -13px -4px;justify-self:center}
+.cap{text-align:center;font-size:14px;font-weight:800;margin:0 0 14px;position:relative}
+.gearb{margin-left:auto}.gearb+.ver{margin-left:8px;align-self:center}
 </style>
 </head>
 <body>
@@ -260,7 +276,7 @@ main.enter>:not(#fit){animation:in .4s cubic-bezier(.2,.8,.3,1)}
 <div id="toast"></div>
 <script>
 // Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
-const VERSION='1.04';
+const VERSION='1.05';
 let START=new Date();const KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -309,24 +325,27 @@ const DOW='<div class="dow"><span>L</span><span>M</span><span>M</span><span>J</s
 
 let lastPk=null;
 function profile(){const t=today();let d=t,e=data[iso(d)];if(!(e&&e.s)){d=addD(t,-1);e=data[iso(d)];if(!(e&&e.s))return null}
-const s=e.s;let n=0;for(;;){const x=data[iso(d)];if(x&&x.s===s){n++;d=addD(d,-1)}else break}return{s,n}}
-function headProfile(){
+const s=e.s;let n=0;
+if(s==='V'){let q=d,pc=0;for(;;){const x=data[iso(q)];if(!x||!x.s)break;if(x.s==='V'){n++;pc=0}else if(x.s==='P'){pc++;if(pc>=2)break}else break;q=addD(q,-1)}}
+else{for(let q=d;;q=addD(q,-1)){const x=data[iso(q)];if(x&&x.s===s)n++;else break}}
+return{s,n}}
+function hero(d){
 const p=profile(),C={V:'#5eeaa8',P:'#8cc2ff',X:'#ff90a1'};let img,cap,col='#f0c15a',key='none';
 if(p){const i=Math.min(p.n,10),n=p.n,pl=n>1?'s':'';key=p.s+n;img=`<i class="pfi pf-${p.s}${i}"></i>`;col=C[p.s];
 cap={V:`${n} séance${pl} validée${pl} d’affilée`,P:`${n} jour${pl} de repos d’affilée`,X:`${n} séance${pl} manquée${pl} d’affilée`}[p.s]}
 else{img=`<img class="logo0" alt="" src="${LOGO}">`;cap='Prêt pour ta première séance ?'}
 const pop=lastPk!==null&&lastPk!==key;lastPk=key;
-return `<div class="top prof"><div class="pf ${pop?'pfpop':''}" style="--pc:${col}">${img}</div><div class="pft"><h1>Anubis Sport</h1><small style="color:${col}">${cap}</small></div><span class="ver">v${VERSION}</span></div>`}
+return `<div class="top2"><img class="lg" alt="" src="${LOGO}"><b>Anubis Sport</b><span class="ver">v${VERSION}</span></div>
+<div class="hero"><div class="hl"><div class="hd"><b class="dn2">${d.getDate()}</b><b class="dw">${JF[d.getDay()]}</b><span class="dm">${MF[d.getMonth()]} ${d.getFullYear()}</span></div><button class="nv rp" onclick="cur=iso(addD(parse(cur),-1));render()">${ic('prev',22,2.6)}</button></div>
+<div class="pf ${pop?'pfpop':''}" style="--pc:${col}">${img}</div>
+<div class="hr"><div class="hp"><span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}</div><button class="nv rp" onclick="cur=iso(addD(parse(cur),1));render()">${ic('next',22,2.6)}</button></div></div>
+<div class="cap" style="color:${col}">${cap}</div>`}
 function renderToday(){
 const d=parse(cur),e=data[cur]||{},m=mon(d),P=pop;pop='';
 let strip='',n=0;for(let i=0;i<7;i++){const k=iso(addD(m,i));if((data[k]||{}).s==='V')n++;strip+=cellHTML(k,k===cur)}
 const [st]=streaks();
 const B=(s,t,sub)=>`<button class="rp ${s} ${e.s===s?'on gl':''} ${P===s&&e.s===s?'pop pop-'+s:''}" onclick="setS('${cur}','${s}',this)"><i class="rpc"></i><span class="ico"><i class="m m-${s}"></i></span><span class="lb"><b>${t}</b><small>${sub}</small></span></button>`;
-return `<div id="fit">${headProfile()}
-<div class="dt"><div class="dtop"><span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}</div>
-<div class="drow"><button class="nv rp" onclick="cur=iso(addD(parse(cur),-1));render()">${ic('prev',22,2.6)}</button>
-<div class="dmain"><b class="dn">${d.getDate()}</b><span class="sep"></span><div class="dtx"><b>${JF[d.getDay()]}</b><span>${MF[d.getMonth()]} ${d.getFullYear()}</span></div></div>
-<button class="nv rp" onclick="cur=iso(addD(parse(cur),1));render()">${ic('next',22,2.6)}</button></div></div>
+return `<div id="fit">${hero(d)}
 <div class="big b">${B('V','Séance faite','Entraînement validé')}${B('P','Jour de repos','Récupération')}${B('X','Pas fait','Séance manquée')}</div>
 <div class="tg"><button class="h rp ${e.h?'on gl':''}" onclick="tgl('${cur}','h')"><i class="rpc"></i><i class="m m-h"></i>Blessé</button><button class="r rp ${e.r?'on gl':''}" onclick="tgl('${cur}','r')"><i class="rpc"></i><i class="m m-r"></i>Course</button></div>
 <h2>Cette semaine · ${n} séance${n>1?'s':''}</h2><div class="card wkc">${DOW}<div class="strip">${strip}</div>
@@ -345,7 +364,7 @@ return `${head('Journal','Tous tes jours')}<div class="leg">${L('','V','Fait')}$
 
 function days(){const o=[];for(let d=new Date(START);d<=today();d=addD(d,1))o.push([iso(d),data[iso(d)]]);return o}
 function rate(a){let v=0,x=0;a.forEach(e=>{if(e&&e.s==='V')v++;if(e&&e.s==='X')x++});return v+x?v/(v+x):null}
-function streaks(){let run=0,best=0;const a=days();a.forEach(([k,e],i)=>{if(!e||!e.s){if(i===a.length-1)return;run=0;return}if(e.s==='X')run=0;else if(e.s==='V')run++;best=Math.max(best,run)});return[run,best]}
+function streaks(){let run=0,best=0,pc=0;const a=days();a.forEach(([k,e],i)=>{if(!e||!e.s){if(i===a.length-1)return;run=0;pc=0;return}if(e.s==='X'){run=0;pc=0}else if(e.s==='P'){pc++;if(pc>=2)run=0}else{pc=0;run++}best=Math.max(best,run)});return[run,best]}
 const pc=r=>r==null?'–':Math.round(r*100)+'%';
 
 function lineChart(pts){
@@ -378,7 +397,7 @@ const cnt=f=>es.filter(e=>e&&f(e)).length;
 const K=[['flame',st,'Série en cours','var(--gO)'],['trophy',best,'Meilleure série','var(--gO)'],['target',pc(rate(es.slice(-7))),'Réussite 7 jours','var(--gV)'],['chart',pc(rl),'Réussite 28 jours','var(--gV)'],['V',cnt(e=>e.s==='V'),'Séances totales','var(--gP)'],['target',pc(rate(es)),'Réussite globale','var(--gP)'],['r',cnt(e=>e.r),'Courses','var(--gO)'],['h',cnt(e=>e.h),'Jours blessé','var(--gH)']]
 .map((k,i)=>`<div class="kpi" style="--i:${i}">${'rhV'.includes(k[0])?`<div class="bd mb"><i class="m m-${k[0]}"></i></div>`:`<div class="bd" style="background:${k[3]}">${ic(k[0],18,2.4)}</div>`}<b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
 const last=localStorage.getItem('trx_last');
-return `${head('Statistiques','Ta progression')}${tr}<div class="grid">${K}</div>
+return `${head('Statistiques','Ta progression').replace('<span class="ver">','<button class="nv rp gearb" aria-label="Réglages" onclick="show(\'set\')">'+ic('sliders',22,2.4)+'</button><span class="ver">')}${tr}<div class="grid">${K}</div>
 <h2>Réussite par semaine</h2><div class="card">${lineChart(pts)||'<p class="note">Les courbes apparaîtront dès que tu auras 2 semaines de suivi.</p>'}<p class="note" style="margin-top:8px"><b style="color:#f0c15a">Doré</b> : moyenne sur 4 semaines · <b style="color:#8cc2ff">bleu</b> : chaque semaine</p></div>
 <h2>Séances par mois</h2><div class="card">${barChart(bars)}</div>
 <p class="note" style="margin-top:14px">Taux = séances faites ÷ (faites + ratées). Les jours de repos ne comptent pas.</p>`}
@@ -394,7 +413,7 @@ if(!confirm('Importer '+ks.length+' jours ? Les données actuelles seront rempla
 
 function renderSet(){
 const last=localStorage.getItem('trx_last'),n=Object.keys(data).filter(k=>{const e=data[k];return e&&(e.s||e.h||e.r)}).length;
-return `${head('Réglages','Application')}
+return `${head('Réglages','Application').replace('<div class="top">','<div class="top"><button class="nv rp" aria-label="Retour" onclick="show(\'stats\')">'+ic('prev',22,2.6)+'</button>')}
 <h2>Sauvegarde</h2><div class="card"><div class="ok">${ic('V',18,3)}Enregistré automatiquement sur cet appareil</div>
 <p class="note">Exporte un fichier pour le garder dans l’app Fichiers, puis importe-le ici si tu changes d’appareil ou d’adresse. ${last?'Dernier export : '+new Date(+last).toLocaleDateString('fr-FR')+'.':''}</p>
 <div class="sv"><button class="e rp gl" onclick="exportF()">${ic('dl',24,2.4)}Exporter</button><button class="i rp gl" onclick="document.getElementById('fi').click()">${ic('ul',24,2.4)}Importer</button></div>
@@ -403,13 +422,13 @@ return `${head('Réglages','Application')}
 <div class="sv one"><button class="d rp gl" onclick="resetAll()">${ic('trash',24,2.4)}Réinitialiser les données</button></div></div>
 <h2>À propos</h2><div class="card"><p class="note"><b style="color:var(--tx)">Anubis Sport</b> · version ${VERSION}<br>Suivi de séances de calisthénie. Tes données restent uniquement sur cet appareil.</p></div>`}
 function resetAll(){if(!confirm('Effacer toutes tes données ? Cette action est irréversible.\n\nConseil : exporte une sauvegarde avant.'))return;if(!confirm('Dernière confirmation : tout supprimer ?'))return;data={};save();try{localStorage.removeItem('trx_last')}catch(e){}cur=iso(today());render();toast('Données réinitialisées')}
-function layout(){const nav=document.getElementById('nav');app.style.paddingBottom=(nav.offsetHeight+14)+'px';const f=document.getElementById('fit');if(!f)return;f.style.zoom=1;const av=innerHeight-parseFloat(getComputedStyle(document.body).paddingTop)-parseFloat(getComputedStyle(app).paddingTop)-nav.offsetHeight-14-14;f.style.zoom=Math.max(.68,Math.min(1.12,av/f.offsetHeight)).toFixed(3)}
+function layout(){const nav=document.getElementById('nav');app.style.paddingBottom=(nav.offsetHeight+14)+'px';const f=document.getElementById('fit');if(!f)return;f.style.zoom=1;const av=innerHeight-parseFloat(getComputedStyle(document.body).paddingTop)-parseFloat(getComputedStyle(app).paddingTop)-nav.offsetHeight-14-14;f.style.zoom=Math.max(.6,Math.min(1.12,av/f.offsetHeight)).toFixed(3)}
 function render(){START=getStart();
 app.innerHTML=tab==='today'?renderToday():tab==='log'?renderLog():tab==='set'?renderSet():renderStats();
-document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));layout()}
-document.getElementById('nav').innerHTML=[['today','dumb','Aujourd’hui'],['log','cal','Journal'],['stats','chart','Stats'],['set','sliders','Réglages']].map(t=>`<button class="rp" data-t="${t[0]}" onclick="show('${t[0]}')">${ic(t[1],24,2.2)}${t[2]}</button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='set'?'stats':tab)));layout()}
+document.getElementById('nav').innerHTML=[['today','dumb','Aujourd’hui'],['log','cal','Journal'],['stats','chart','Stats']].map(t=>`<button class="rp" data-t="${t[0]}" onclick="show('${t[0]}')">${ic(t[1],24,2.2)}${t[2]}</button>`).join('');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&openDay!==iso(today())){openDay=iso(today());cur=openDay;render()}});
-addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
+const relayout=()=>{layout();setTimeout(layout,120);setTimeout(layout,500)};['load','pageshow','resize','orientationchange'].forEach(ev=>addEventListener(ev,relayout));if(window.visualViewport)visualViewport.addEventListener('resize',layout);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);setTimeout(layout,300);setTimeout(layout,1000);
 render();
 </script>
 </body>
