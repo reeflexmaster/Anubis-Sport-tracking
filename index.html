@@ -321,7 +321,7 @@ html,body{touch-action:pan-x pan-y}
 <div id="dim"></div>
 <script>
 // Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
-const VERSION='1.12';
+const VERSION='1.13';
 let START=new Date();const KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -375,7 +375,13 @@ function tgl(k,f,el){const e=data[k]||(data[k]={s:'',h:0,r:0});e[f]=e[f]?0:1;sav
 if(!el||tab!=='today'||cur!==k){render();return}
 el.classList.toggle('on',!!e[f]);el.classList.toggle('gl',!!e[f]);refreshStrip();fxFlag(el,f,!!e[f]);
 try{navigator.vibrate&&navigator.vibrate(f==='h'?[20,40,20]:[12])}catch(x){}}
-function go(k){cur=k;tab='today';render()}
+function patchDay(){const q=s=>document.querySelector(s);if(!q('#fit')){render();return}const d=parse(cur),e=data[cur]||{};
+q('.dn2').textContent=d.getDate();q('.dw').textContent=JF[d.getDay()];q('.dm').textContent=MF[d.getMonth()]+' '+d.getFullYear();q('.hp').innerHTML=pillsHTML(d);
+['V','P','X'].forEach(s=>{const b=q('.big .'+s),on=e.s===s;b.classList.toggle('on',on);b.classList.toggle('gl',on);b.classList.remove('pop','pop-'+s)});
+['h','r'].forEach(f=>{const b=q('.tg .'+f),on=!!e[f];b.classList.toggle('on',on);b.classList.toggle('gl',on)});
+refreshStrip();const m=mon(d);let n=0;for(let i=0;i<7;i++)if((data[iso(addD(m,i))]||{}).s==='V')n++;q('.tg~h2').textContent='Cette semaine · '+n+' séance'+(n>1?'s':'')}
+function goDay(s){cur=iso(addD(parse(cur),s));patchDay()}
+function go(k){cur=k;if(tab==='today'&&document.getElementById('fit')){patchDay();return}tab='today';render()}
 function show(t){tab=t;if(t==='today')cur=iso(today());render();scrollTo(0,0);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
 function head(t,s){return `<div class="top"><img class="logo" alt="" src="${LOGO}"><div><h1>${t}</h1><small>${s}</small></div><span class="ver">v${VERSION}</span></div>`}
 function cellHTML(k,sel){const e=data[k]||{},fut=parse(k)>today();
@@ -383,30 +389,32 @@ return `<div class="cell ${e.s?'':'no'} ${sel?'sel':''} ${fut?'fut':''}" onclick
 const DOW='<div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>';
 
 let lastPk=null;
-function profile(){const t=today();let d=t,e=data[iso(d)];if(!(e&&e.s)){d=addD(t,-1);e=data[iso(d)];if(!(e&&e.s))return null}
+function profile(){const t=today(),tk=iso(t);let d=t,e=data[tk];
+if(!(e&&e.s)){const ks=Object.keys(data).filter(k=>k<tk&&data[k]&&data[k].s).sort();if(!ks.length)return null;d=parse(ks[ks.length-1]);e=data[ks[ks.length-1]]}
 const s=e.s;let n=0;
 if(s==='V'){n=calc().out[iso(d)]||1}
 else{for(let q=d;;q=addD(q,-1)){const x=data[iso(q)];if(x&&x.s===s)n++;else break}}
-return{s,n}}
+return{s,n,ago:Math.round((t-d)/864e5)}}
+const pillsHTML=d=>`<span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}`;
 function hero(d){
 const p=profile(),C={V:'#5eeaa8',P:'#8cc2ff',X:'#ff90a1'};let img,cap,col='#f0c15a',key='none',bl='';
 if(p){const i=Math.min(p.n,10),n=p.n,pl=n>1?'s':'';key=p.s+n;img=`<i class="pfi pf-${p.s}${i}"></i>`;bl=' bl';col=C[p.s];
-cap=n>1?{V:`Série de ${n} séances validées`,P:`Série de ${n} jours de repos`,X:`Série de ${n} séances manquées`}[p.s]:{V:'Séance validée',P:'Jour de repos',X:'Séance manquée'}[p.s]}
+cap=n>1?{V:`Série de ${n} séances validées`,P:`Série de ${n} jours de repos`,X:`Série de ${n} séances manquées`}[p.s]:{V:'Séance validée',P:'Jour de repos',X:'Séance manquée'}[p.s];if(p.ago>=2)cap+=' · il y a '+p.ago+' j'}
 else{img=`<img class="logo0" alt="" src="${LOGO}">`;cap='Prêt pour ta première séance ?'}
 const pop=lastPk!==null&&lastPk!==key;lastPk=key;if(pop)pendingFx=p?{s:p.s,n:p.n}:null;const lv=p?Math.min(p.n,10):0,lc=(lv>=2?' la':'')+(lv>=5?' lb':'')+(lv>=8?' lc':'');
 return `<div class="top2"><img class="lg" alt="" src="${LOGO}"><b>Anubis Sport</b><span class="ver">v${VERSION}</span></div>
-<div class="hero"><div class="hl"><div class="hd"><b class="dn2">${d.getDate()}</b><b class="dw">${JF[d.getDay()]}</b><span class="dm">${MF[d.getMonth()]} ${d.getFullYear()}</span></div><button class="nv rp" onclick="cur=iso(addD(parse(cur),-1));render()">${ic('prev',22,2.6)}</button></div>
+<div class="hero"><div class="hl"><div class="hd"><b class="dn2">${d.getDate()}</b><b class="dw">${JF[d.getDay()]}</b><span class="dm">${MF[d.getMonth()]} ${d.getFullYear()}</span></div><button class="nv rp" onclick="goDay(-1)">${ic('prev',22,2.6)}</button></div>
 <div class="pw${lc}" id="pw" data-s="${p?p.s:''}" data-l="${lv}" style="--pc:${col};--lv:${lv}"><i class="aura"></i><i class="rg"></i><i class="rg r2"></i><i class="rg r3"></i><div class="pf">${img}</div><div class="fx"></div></div>
-<div class="hr"><div class="hp"><span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}</div><button class="nv rp" onclick="cur=iso(addD(parse(cur),1));render()">${ic('next',22,2.6)}</button></div></div>
+<div class="hr"><div class="hp">${pillsHTML(d)}</div><button class="nv rp" onclick="goDay(1)">${ic('next',22,2.6)}</button></div></div>
 <div class="cap" style="color:${col}">${cap}</div>`}
 function renderToday(){
 const d=parse(cur),e=data[cur]||{},m=mon(d),P=pop;pop='';
 let strip='',n=0;for(let i=0;i<7;i++){const k=iso(addD(m,i));if((data[k]||{}).s==='V')n++;strip+=cellHTML(k,k===cur)}
 const [st]=streaks();
-const B=(s,t,sub)=>`<button class="rp ${s} ${e.s===s?'on gl':''} ${P===s&&e.s===s?'pop pop-'+s:''}" onclick="setS('${cur}','${s}',this)"><i class="rpc"></i><span class="ico"><i class="m m-${s}"></i></span><span class="lb"><b>${t}</b><small>${sub}</small></span></button>`;
+const B=(s,t,sub)=>`<button class="rp ${s} ${e.s===s?'on gl':''} ${P===s&&e.s===s?'pop pop-'+s:''}" onclick="setS(cur,'${s}',this)"><i class="rpc"></i><span class="ico"><i class="m m-${s}"></i></span><span class="lb"><b>${t}</b><small>${sub}</small></span></button>`;
 return `<div id="fit">${hero(d)}
 <div class="big b">${B('V','Séance faite','Entraînement validé')}${B('P','Jour de repos','Récupération')}${B('X','Pas fait','Séance manquée')}</div>
-<div class="tg"><button class="h rp ${e.h?'on gl':''}" onclick="tgl('${cur}','h',this)"><i class="rpc"></i><i class="m m-h"></i>Blessé</button><button class="r rp ${e.r?'on gl':''}" onclick="tgl('${cur}','r',this)"><i class="rpc"></i><i class="m m-r"></i>Course</button></div>
+<div class="tg"><button class="h rp ${e.h?'on gl':''}" onclick="tgl(cur,'h',this)"><i class="rpc"></i><i class="m m-h"></i>Blessé</button><button class="r rp ${e.r?'on gl':''}" onclick="tgl(cur,'r',this)"><i class="rpc"></i><i class="m m-r"></i>Course</button></div>
 <h2>Cette semaine · ${n} séance${n>1?'s':''}</h2><div class="card wkc">${DOW}<div class="strip">${strip}</div>
 <p class="note" style="margin-top:14px;display:flex;align-items:center;gap:8px"><span style="color:#f0c15a">${ic('flame',20,2.4)}</span>${st>1?`Série en cours : <b style="color:#f0c15a">${st} séances</b> sans raté`:st===1?'<b style="color:#f0c15a">1 séance</b> validée':'Pas encore de série en cours'}</p></div></div>`}
 
@@ -425,7 +433,7 @@ function days(){const o=[];for(let d=new Date(START);d<=today();d=addD(d,1))o.pu
 function rate(a){let v=0,x=0;a.forEach(e=>{if(e&&e.s==='V')v++;if(e&&e.s==='X')x++});return v+x?v/(v+x):null}
 let CFG={rest:1};try{const c=JSON.parse(localStorage.getItem('trx_cfg'));if(c&&c.rest>=1&&c.rest<=4)CFG.rest=c.rest|0}catch(e){}
 function saveCfg(){try{localStorage.setItem('trx_cfg',JSON.stringify(CFG))}catch(e){}}
-function setRest(n){CFG.rest=n;saveCfg();lastPk=null;render();toast(n+' jour'+(n>1?'s':'')+' de repos autorisé'+(n>1?'s':'')+' par semaine')}
+function setRest(n){CFG.rest=n;saveCfg();lastPk=null;document.querySelectorAll('.seg button').forEach((b,i)=>{const on=i+1===n;b.classList.toggle('on',on);b.classList.toggle('gl',on)});const t=document.getElementById('restnow');if(t)t.textContent=n+' jour'+(n>1?'s':'')+' de repos par semaine';toast(n+' jour'+(n>1?'s':'')+' de repos autorisé'+(n>1?'s':'')+' par semaine')}
 function calc(){const out={},t=today();let run=0,best=0,wp=0;
 for(let d=new Date(START);d<=t;d=addD(d,1)){if(d.getDay()===1)wp=0;const k=iso(d),e=data[k];
 if(!e||!e.s){if(k!==iso(t))run=0}
@@ -486,7 +494,7 @@ const last=localStorage.getItem('trx_last'),n=Object.keys(data).filter(k=>{const
 return `${head('Réglages','Application').replace('<div class="top">','<div class="top"><button class="nv rp" aria-label="Retour" onclick="show(\'stats\')">'+ic('prev',22,2.6)+'</button>')}
 <h2>Séries de séances validées</h2><div class="card"><p class="note"><b style="color:var(--tx)">Jours de repos autorisés par semaine</b> sans casser ta série (lundi → dimanche). Au-delà, ou après un « pas fait », la série repart de zéro.</p>
 <div class="seg">${[1,2,3,4].map(n=>`<button class="rp ${CFG.rest===n?'on gl':''}" onclick="setRest(${n})">${n}</button>`).join('')}</div>
-<p class="note" style="margin-top:10px">Actuellement : <b style="color:#f0c15a">${CFG.rest} jour${CFG.rest>1?'s':''} de repos par semaine</b>.</p></div>
+<p class="note" style="margin-top:10px">Actuellement : <b id="restnow" style="color:#f0c15a">${CFG.rest} jour${CFG.rest>1?'s':''} de repos par semaine</b>.</p></div>
 <h2>Sauvegarde</h2><div class="card"><div class="ok">${ic('V',18,3)}Enregistré automatiquement sur cet appareil</div>
 <p class="note">Exporte un fichier pour le garder dans l’app Fichiers, puis importe-le ici si tu changes d’appareil ou d’adresse. ${last?'Dernier export : '+new Date(+last).toLocaleDateString('fr-FR')+'.':''}</p>
 <div class="sv"><button class="e rp gl" onclick="exportF()">${ic('dl',24,2.4)}Exporter</button><button class="i rp gl" onclick="document.getElementById('fi').click()">${ic('ul',24,2.4)}Importer</button></div>
@@ -547,9 +555,10 @@ const lk=s==='V'?[{transform:'translate(-50%,10px) scale(.4)',opacity:0},{transf
 :[{transform:'translate(-50%,6px)',opacity:0},{transform:'translate(-50%,-2px)',opacity:1,offset:.3},{transform:'translate(-50%,-8px)',opacity:1,offset:.75},{transform:'translate(-50%,-16px)',opacity:0}];
 lb.animate(lk,{duration:s==='P'?1400:1100,fill:'forwards'}).onfinish=()=>lb.remove();
 try{navigator.vibrate&&navigator.vibrate(s==='X'?[30,40,30]:s==='V'?[15,30,15+l*5]:0)}catch(e){}}
-function render(){START=getStart();
+let lastTab=null;
+function render(){const keep=lastTab===tab?scrollY:0;START=getStart();
 app.innerHTML=tab==='today'?renderToday():tab==='log'?renderLog():tab==='set'?renderSet():renderStats();
-document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='set'?'stats':tab)));layout();runFx()}
+document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='set'?'stats':tab)));layout();if(keep)scrollTo(0,keep);lastTab=tab;runFx()}
 document.getElementById('nav').innerHTML=[['today','dumb','Aujourd’hui'],['log','cal','Journal'],['stats','chart','Stats']].map(t=>`<button class="rp" data-t="${t[0]}" onclick="show('${t[0]}')">${ic(t[1],24,2.2)}${t[2]}</button>`).join('');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&openDay!==iso(today())){openDay=iso(today());cur=openDay;render()}});
 function fixVp(){const de=document.documentElement,y=scrollY;de.style.minHeight='calc(100% + 2px)';scrollTo(0,y+1);requestAnimationFrame(()=>{scrollTo(0,y);setTimeout(()=>{de.style.minHeight='';layout()},60)})}
