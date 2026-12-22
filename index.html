@@ -335,11 +335,11 @@ html,body{touch-action:pan-x pan-y}
 .dvd.on{background:var(--c);opacity:1;box-shadow:0 0 12px var(--c)}
 .dvb{min-width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#232938,#151a26);color:var(--tx);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 8px}
 .dvn{min-width:46px;text-align:center;font-size:22px;font-weight:900;color:var(--tx)}.dvn small{font-size:11px;color:var(--mut);font-weight:700}
-/* ===== v1.23 : niveau intégré au profil ===== */
+/* ===== v1.24 : numéro de niveau intégré au profil ===== */
 .pf{pointer-events:auto}
-.lvs{position:absolute;left:50%;top:158px;width:148px;margin-left:-74px;height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px rgba(240,193,90,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.75))}
-.cap.sp{height:22px;margin:0 0 6px;position:relative}
-.cap.sp small{position:absolute;left:0;right:0;bottom:-2px;font-size:10.5px;font-weight:800;color:var(--mut)}
+.lvn{position:absolute;left:50%;top:166px;width:32px;height:32px;margin-left:-16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid transparent;background:radial-gradient(circle at 50% 28%,#30270b,#090804 78%) padding-box,linear-gradient(180deg,#fff4b8,#e0ac3c 50%,#9c6a14) border-box;box-shadow:0 0 0 1.5px #120d04,0 0 10px var(--pc),0 3px 6px rgba(0,0,0,.65);pointer-events:none}
+.lvn span{font-size:17px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff7cf,#f1c04a 70%,#c98f1d);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:1px}
+.lvn span.w3{font-size:12px}
 </style>
 </head>
 <body>
@@ -351,7 +351,7 @@ html,body{touch-action:pan-x pan-y}
 <div id="flash"></div>
 <script>
 // Version de l'application : +0,01 à chaque itération (1.01 → 1.02 → 1.03 …)
-const VERSION='1.23';
+const VERSION='1.24';
 let START=new Date();const KEY='trx_v1';
 const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const JF=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MF=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -428,28 +428,12 @@ if(s==='V'){n=calc().out[iso(d)]||1}
 else{for(let q=d;;q=addD(q,-1)){const x=data[iso(q)];if(x&&x.s===s)n++;else break}}
 return{s,n,ago:Math.round((t-d)/864e5)}}
 const pillsHTML=d=>`<span class="pill"><small>Semaine</small><b>${wk(d)}</b></span>${cur===iso(today())?'<span class="pill td">Aujourd’hui</span>':''}`;
-const TT={V:["L’Éveil","L’Apprenti","Le Disciple","Le Combattant","Le Guerrier","Le Vétéran","Le Gladiateur","Le Colosse","L’Invaincu","Le Pharaon","Le Dieu en forme","Le Maître du rythme","Le Champion céleste","Le Divin ascendant","Le Roi des Dieux"],
-P:["Le Repos mérité","Le Récupérateur","Le Contemplatif","Le Détendu","Le Zen","Le Sage endormi","Le Sage du Nil","Le Vacancier divin","L’Hibernant","Le Maître du repos"],
-X:["Le Faux pas","L’Hésitant","Le Dérapeur","Le Déserteur","Le Fantôme","Le Naufragé","L’Éteint","Le Déchu","L’Oublié","Le Dieu endormi"]};
 let pfBusy=0;
 let pfZ=null;
 function profOpen(pw,kk,big,dm,dur){profReset();const a=pw.animate(kk,{duration:dur,fill:'forwards'}),d=dm&&dm.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});pfZ={pw,a,d,big,dm,t:setTimeout(profClose,10000)}}
 function profClose(){const z=pfZ;if(!z)return;pfZ=null;clearTimeout(z.t);z.a.cancel();z.d&&z.d.cancel();z.pw.animate([{transform:z.big},{transform:'translate(0,0) scale(1)'}],{duration:320,easing:'cubic-bezier(.5,0,.2,1)'});z.dm&&z.dm.animate([{opacity:1},{opacity:0}],{duration:320})}
 function profReset(){const z=pfZ;if(!z)return;pfZ=null;clearTimeout(z.t);z.a.cancel();z.d&&z.d.cancel()}
 function profTap(){if(RM||tab!=='today')return;if(pfZ){if(Date.now()>pfBusy)profClose();return}if(Date.now()<pfBusy)return;const p=profile();if(!p)return;pendingFx={s:p.s,n:p.n};runFx(true)}
-function lvlSVG(n,title){
-const len=title.length,fs=Math.min(22,196/(len*.53)),ns=String(n).length,nf=ns===1?42:ns===2?35:26,
-P='M28 48 L97.5 48 A34 34 0 1 1 162.5 48 L232 48 L254 77 L232 106 L28 106 L6 77 Z',F="-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif";
-return `<svg class="lvs" viewBox="0 0 260 112" aria-hidden="true"><defs>
-<linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".3" stop-color="#f4c94f"/><stop offset=".65" stop-color="#b87a12"/><stop offset="1" stop-color="#f7d97e"/></linearGradient>
-<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241b08"/><stop offset="1" stop-color="#050402"/></linearGradient>
-<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#f1c04a"/></linearGradient>
-<radialGradient id="gs" cx=".5" cy=".2" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<path d="${P}" fill="url(#gf)" stroke="url(#gb)" stroke-width="5.5" stroke-linejoin="round"/>
-<path d="${P}" fill="none" stroke="#f6d77a" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round" transform="translate(130 70) scale(.945 .9) translate(-130 -70)"/>
-<path d="${P}" fill="url(#gs)"/>
-<text x="130" y="${(38+nf*.36).toFixed(1)}" text-anchor="middle" font-size="${nf}" font-weight="900" font-family="${F}" fill="url(#gt)" stroke="#2a1d04" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">${n}</text>
-<text x="130" y="${(89+fs*.35).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" font-family="${F}" fill="url(#gt)" stroke="#2a1d04" stroke-width="1.3" paint-order="stroke" stroke-linejoin="round">${title}</text></svg>`}
 function hero(d){
 const p=profile(),C={V:'#5eeaa8',P:'#8cc2ff',X:'#ff90a1'};let img,cap,col='#f0c15a',key='none',bl='';
 if(p){const i=Math.min(p.n,p.s==='V'?15:10),n=p.n,pl=n>1?'s':'';key=p.s+n;img=`<i class="pfi pf-${p.s}${i}"></i>`;bl=' bl';col=C[p.s];
@@ -458,9 +442,9 @@ else{img=`<img class="logo0" alt="" src="${LOGO}">`;cap='Prêt pour ta première
 const pop=lastPk!==null&&lastPk!==key;lastPk=key;if(pop)pendingFx=p?{s:p.s,n:p.n}:null;const lv=p?Math.min(p.n,10):0,ex=p&&p.s==='V'?Math.max(0,Math.min(p.n,15)-10):0,lc=(lv>=2?' la':'')+(lv>=5?' lb':'')+(lv>=8?' lc':'')+(ex>0?' ld':'');
 return `<div class="top2"><img class="lg" alt="" src="${LOGO}"><b>Anubis Sport</b><span class="ver">v${VERSION}</span></div>
 <div class="hero"><div class="hl"><div class="hd"><b class="dn2">${d.getDate()}</b><b class="dw">${JF[d.getDay()]}</b><span class="dm">${MF[d.getMonth()]} ${d.getFullYear()}</span></div><button class="nv rp" onclick="goDay(-1)">${ic('prev',22,2.6)}</button></div>
-<div class="pw${lc}" id="pw" data-s="${p?p.s:''}" data-l="${lv}" data-x="${ex}" style="--pc:${col};--lv:${lv}"><i class="aura"></i><i class="rg"></i><i class="rg r2"></i><i class="rg r3"></i><div class="fxb"></div><div class="pf" onclick="profTap()">${img}${p?lvlSVG(p.n,TT[p.s][Math.min(p.n,p.s==='V'?15:10)-1]):''}</div><div class="fx"></div></div>
+<div class="pw${lc}" id="pw" data-s="${p?p.s:''}" data-l="${lv}" data-x="${ex}" style="--pc:${col};--lv:${lv}"><i class="aura"></i><i class="rg"></i><i class="rg r2"></i><i class="rg r3"></i><div class="fxb"></div><div class="pf" onclick="profTap()">${img}${p?`<div class="lvn"><span${String(p.n).length>2?' class="w3"':''}>${p.n}</span></div>`:''}</div><div class="fx"></div></div>
 <div class="hr"><div class="hp">${pillsHTML(d)}</div><button class="nv rp" onclick="goDay(1)">${ic('next',22,2.6)}</button></div></div>
-<div class="cap${p?' sp':''}" style="color:${col}">${p?(p.ago>=2?`<small>il y a ${p.ago} j</small>`:''):cap}</div>`}
+<div class="cap" style="color:${col}">${cap}</div>`}
 function renderToday(){
 const d=parse(cur),e=data[cur]||{},m=mon(d),P=pop;pop='';
 let strip='',n=0;for(let i=0;i<7;i++){const k=iso(addD(m,i));if((data[k]||{}).s==='V')n++;strip+=cellHTML(k,k===cur)}
